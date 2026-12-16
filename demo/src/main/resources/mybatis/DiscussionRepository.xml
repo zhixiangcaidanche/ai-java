@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.demos.web.repository.DiscussionRepository">
+
+    <resultMap id="discMap" type="com.example.demo.demos.web.pojo.Discussion">
+        <id property="id" column="id"/>
+        <result property="topic" column="topic"/>
+        <result property="leaderProvider" column="leader_provider"/>
+        <result property="leaderModel" column="leader_model"/>
+        <result property="status" column="status"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="finishedAt" column="finished_at"/>
+        <result property="errorMsg" column="error_msg"/>
+    </resultMap>
+
+    <insert id="create" parameterType="map">
+        INSERT INTO discussions (id, topic, leader_provider, leader_model, status, created_at)
+        VALUES (#{id}, #{topic}, #{leaderProvider}, #{leaderModel}, 'pending',
+                CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
+    </insert>
+
+    <update id="markDone" parameterType="map">
+        UPDATE discussions
+        SET status = 'done', finished_at = #{finishedAt}
+        WHERE id = #{id}
+    </update>
+
+    <update id="markError" parameterType="map">
+        UPDATE discussions
+        SET status = 'error', finished_at = #{finishedAt}, error_msg = #{errorMsg}
+        WHERE id = #{id}
+    </update>
+
+    <select id="findById" parameterType="string" resultMap="discMap">
+        SELECT id, topic, leader_provider, leader_model, status, created_at, finished_at, error_msg
+        FROM discussions
+        WHERE id = #{id}
+    </select>
+
+    <select id="listRecent" parameterType="int" resultMap="discMap">
+        SELECT id, topic, leader_provider, leader_model, status, created_at, finished_at, error_msg
+        FROM discussions
+        ORDER BY created_at DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

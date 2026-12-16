@@ -1,0 +1,51 @@
+# ============ Java / Maven ============
+demo/target/
+*.class
+*.jar
+*.war
+
+# ============ 运行时数据 / 数据库 ============
+demo/data/
+*.db
+*.db-journal
+*.sqlite
+
+# ============ 前端 ============
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# ============ IDE ============
+.idea/
+*/.idea/
+*.iml
+.vscode/
+
+# ============ Python (idea/ 实验项目) ============
+.venv/
+.venv-*/
+__pycache__/
+*.pyc
+
+# ============ 系统 ============
+.DS_Store
+Thumbs.db
+*.log
+
+# ============ 本地密钥配置 ============
+# 敏感配置用环境变量或本地未跟踪文件，禁止提交
+.env
+.env.local
+application-local.properties
+
+# ============ idea/ 实验项目的临时产物 ============
+# 自测/调试输出目录与截图（几百张生成图，非源码）
+idea/wm_tool/_selftest/
+idea/wm_tool/_scratch/
+idea/wm_tool/demo/_out_*/
+idea/wm_tool/demo/_wm_*/
+idea/wm_tool/_selftest/
+idea/*/.state/
+idea/videos/.state/
+idea/wm_tool/_dbg*.png
+idea/wm_tool/detect_report.json

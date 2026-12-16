@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.demos.web.repository.MessageRepository">
+
+    <!-- 字段映射:DB 下划线 -> Java 驼峰 -->
+    <resultMap id="msgMap" type="com.example.demo.demos.web.pojo.Message">
+        <id property="id" column="id"/>
+        <result property="discussionId" column="discussion_id"/>
+        <result property="kind" column="kind"/>
+        <result property="speakerName" column="speaker_name"/>
+        <result property="role" column="role"/>
+        <result property="content" column="content"/>
+        <result property="workerModel" column="worker_model"/>
+        <result property="workerProvider" column="worker_provider"/>
+        <result property="subtaskDesc" column="subtask_desc"/>
+        <result property="timestamp" column="timestamp"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.example.demo.demos.web.pojo.Message"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO messages (
+            discussion_id, kind, speaker_name, role, content,
+            worker_model, worker_provider, subtask_desc, timestamp
+        ) VALUES (
+            #{discussionId}, #{kind}, #{speakerName}, #{role}, #{content},
+            #{workerModel}, #{workerProvider}, #{subtaskDesc}, #{timestamp}
+        )
+    </insert>
+
+    <select id="listByDiscussion" parameterType="string" resultMap="msgMap">
+        SELECT id, discussion_id, kind, speaker_name, role, content,
+               worker_model, worker_provider, subtask_desc, timestamp
+        FROM messages
+        WHERE discussion_id = #{discussionId}
+        ORDER BY id ASC
+    </select>
+
+</mapper>

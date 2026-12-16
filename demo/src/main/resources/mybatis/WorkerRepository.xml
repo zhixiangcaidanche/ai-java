@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.demos.web.repository.WorkerRepository">
+
+    <!-- 字段映射:DB 下划线 -> Java 驼峰 (mybatis-config 里已开 mapUnderscoreToCamelCase) -->
+
+    <resultMap id="workerMap" type="com.example.demo.demos.web.pojo.Worker">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="systemPrompt" column="system_prompt"/>
+        <result property="model" column="model"/>
+        <result property="provider" column="provider"/>
+        <result property="isLeader" column="is_leader"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <select id="listAll" resultMap="workerMap">
+        SELECT id, name, system_prompt, model, provider, is_leader, created_at, updated_at
+        FROM workers
+        ORDER BY id ASC
+    </select>
+
+    <select id="listByProvider" resultMap="workerMap" parameterType="string">
+        SELECT id, name, system_prompt, model, provider, is_leader, created_at, updated_at
+        FROM workers
+        WHERE provider = #{provider}
+        ORDER BY id ASC
+    </select>
+
+    <select id="findById" resultMap="workerMap" parameterType="int">
+        SELECT id, name, system_prompt, model, provider, is_leader, created_at, updated_at
+        FROM workers
+        WHERE id = #{id}
+    </select>
+
+    <!-- ⭐ 查当前 Leader(最多 1 行) -->
+    <select id="findLeader" resultMap="workerMap">
+        SELECT id, name, system_prompt, model, provider, is_leader, created_at, updated_at
+        FROM workers
+        WHERE is_leader = 1
+        LIMIT 1
+    </select>
+
+    <!-- ⭐ 列除 Leader 外的所有 Worker(讨论页加载用) -->
+    <select id="listWorkersOnly" resultMap="workerMap">
+        SELECT id, name, system_prompt, model, provider, is_leader, created_at, updated_at
+        FROM workers
+        WHERE is_leader = 0
+        ORDER BY id ASC
+    </select>
+
+    <insert id="insert" parameterType="com.example.demo.demos.web.pojo.Worker"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO workers (name, system_prompt, model, provider, is_leader, created_at, updated_at)
+        VALUES (#{name}, #{systemPrompt}, #{model}, #{provider}, COALESCE(#{isLeader}, 0), #{createdAt}, #{updatedAt})
+    </insert>
+
+    <update id="update" parameterType="com.example.demo.demos.web.pojo.Worker">
+        UPDATE workers
+        SET name = #{name},
+            system_prompt = #{systemPrompt},
+            model = #{model},
+            provider = #{provider},
+            updated_at = #{updatedAt}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="int">
+        DELETE FROM workers WHERE id = #{id}
+    </delete>
+
+    <!-- ⭐ 把所有 is_leader 清零(切 Leader 前先调) -->
+    <update id="clearLeader" parameterType="long">
+        UPDATE workers SET is_leader = 0, updated_at = #{now} WHERE is_leader = 1
+    </update>
+
+    <!-- ⭐ 设定某 id 为 Leader -->
+    <update id="setLeader" parameterType="map">
+        UPDATE workers SET is_leader = 1, updated_at = #{now} WHERE id = #{id}
+    </update>
+
+</mapper>

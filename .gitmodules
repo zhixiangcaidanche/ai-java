@@ -1,0 +1,3 @@
+[submodule "idea/keyboard-configurator"]
+	path = idea/keyboard-configurator
+	url = https://gitee.com/i-just-want-to-ride-my-bike/keyforge.git
